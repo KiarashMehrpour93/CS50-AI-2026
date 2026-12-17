@@ -137,20 +137,19 @@ class MinesweeperAI:
                 for cell in sentence.known_safes():
                     self.mark_safe(cell)
 
-            self.knowledge = [
-                s for s in self.knowledge if s.cells
-            ]
-            known = set()
+            self.knowledge = [s for s in self.knowledge if s.cells]
+            new_sentences = []
             for a in self.knowledge:
                 for b in self.knowledge:
                     if a is b or not a.cells < b.cells:
                         continue
                     difference = Sentence(b.cells - a.cells, b.count - a.count)
-                    if difference.cells and difference not in self.knowledge:
-                        known.add(difference)
+                    if difference.cells and difference not in self.knowledge and difference not in new_sentences:
+                        new_sentences.append(difference)
 
-            if known:
-                self.knowledge.extend(known)
+            if new_sentences:
+                self.knowledge.extend(new_sentences)
+
             after = (
                 len(self.mines), len(self.safes), len(self.knowledge),
                 tuple(sorted((tuple(sorted(s.cells)), s.count) for s in self.knowledge))
