@@ -81,7 +81,7 @@ class CrosswordCreator:
         if len(set(assignment.values())) != len(assignment):
             return False
         for variable, word in assignment.items():
-            if word not in self.domains[variable] or len(word) != variable.length:
+            if word not in self.crossword.words or len(word) != variable.length:
                 return False
         for x in assignment:
             for y in self.crossword.neighbors(x):
