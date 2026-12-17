@@ -21,16 +21,24 @@ class Symbol(Sentence):
             raise ValueError("Symbol name must be a non-empty string.")
         self.name = name
 
+    def __hash__(self):
+        return hash(self.name)
+
+    def __eq__(self, other):
+        return isinstance(other, Symbol) and self.name == other.name
+
     def evaluate(self, model):
-        if self.name not in model:
-            raise KeyError(f"Symbol {self.name} is not in the model.")
-        return bool(model[self.name])
+        if self in model:
+            return bool(model[self])
+        if self.name in model:
+            return bool(model[self.name])
+        raise KeyError(f"Symbol {self.name} is not in the model.")
 
     def formula(self):
         return self.name
 
     def symbols(self):
-        return {self.name}
+        return {self}
 
 
 class Not(Sentence):
@@ -55,9 +63,9 @@ class And(Sentence):
         return all(item.evaluate(model) for item in self.conjuncts)
 
     def formula(self):
-        if not self.conjuncts:
-            return "True"
-        return " ∧ ".join(item.formula() for item in self.conjuncts)
+        return "True" if not self.conjuncts else " ∧ ".join(
+            item.formula() for item in self.conjuncts
+        )
 
     def symbols(self):
         return set().union(*(item.symbols() for item in self.conjuncts))
@@ -71,9 +79,9 @@ class Or(Sentence):
         return any(item.evaluate(model) for item in self.disjuncts)
 
     def formula(self):
-        if not self.disjuncts:
-            return "False"
-        return " ∨ ".join(item.formula() for item in self.disjuncts)
+        return "False" if not self.disjuncts else " ∨ ".join(
+            item.formula() for item in self.disjuncts
+        )
 
     def symbols(self):
         return set().union(*(item.symbols() for item in self.disjuncts))
@@ -111,11 +119,11 @@ class Biconditional(Sentence):
 
 def model_check(knowledge, query):
     """Return True iff every model satisfying knowledge also satisfies query."""
-    names = sorted(knowledge.symbols() | query.symbols())
-    for mask in range(1 << len(names)):
+    symbols = sorted(knowledge.symbols() | query.symbols(), key=lambda symbol: symbol.name)
+    for mask in range(1 << len(symbols)):
         model = {
-            name: bool(mask & (1 << index))
-            for index, name in enumerate(names)
+            symbol: bool(mask & (1 << index))
+            for index, symbol in enumerate(symbols)
         }
         if knowledge.evaluate(model) and not query.evaluate(model):
             return False
