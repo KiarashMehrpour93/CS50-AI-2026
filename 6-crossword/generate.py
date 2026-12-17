@@ -6,18 +6,12 @@ from crossword import Crossword
 class CrosswordCreator:
     def __init__(self, crossword):
         self.crossword = crossword
-        self.domains = {
-            variable: set(crossword.words)
-            for variable in crossword.variables
-        }
+        self.domains = {variable: set(crossword.words) for variable in crossword.variables}
 
     def letter_grid(self, assignment):
-        grid = [
-            [None for _ in range(self.crossword.width)]
-            for _ in range(self.crossword.height)
-        ]
+        grid = [[None for _ in range(self.crossword.width)] for _ in range(self.crossword.height)]
         for variable, word in assignment.items():
-            for index, (i, j) in enumerate(variable.cells):
+            for index, (i, j) in enumerate(variable.ordered_cells()):
                 grid[i][j] = word[index]
         return grid
 
@@ -26,20 +20,14 @@ class CrosswordCreator:
         for i in range(self.crossword.height):
             print("".join(
                 letters[i][j] if self.crossword.structure[i][j] and letters[i][j]
-                else "█" if not self.crossword.structure[i][j]
-                else " "
+                else "█" if not self.crossword.structure[i][j] else " "
                 for j in range(self.crossword.width)
             ))
 
     def save(self, assignment, filename):
-        from PIL import Image, ImageDraw, ImageFont
+        from PIL import Image, ImageDraw
         cell_size = 100
-        border = 2
-        image = Image.new(
-            "RGB",
-            (self.crossword.width * cell_size, self.crossword.height * cell_size),
-            "white"
-        )
+        image = Image.new("RGB", (self.crossword.width * cell_size, self.crossword.height * cell_size), "white")
         draw = ImageDraw.Draw(image)
         letters = self.letter_grid(assignment)
         for i in range(self.crossword.height):
@@ -48,19 +36,15 @@ class CrosswordCreator:
                 if not self.crossword.structure[i][j]:
                     draw.rectangle((x, y, x + cell_size, y + cell_size), fill="black")
                 else:
-                    draw.rectangle(
-                        (x, y, x + cell_size, y + cell_size),
-                        outline="black", width=border
-                    )
+                    draw.rectangle((x, y, x + cell_size, y + cell_size), outline="black", width=2)
                     if letters[i][j]:
-                        draw.text((x + 30, y + 25), letters[i][j], fill="black")
+                        draw.text((x + 35, y + 30), letters[i][j], fill="black")
         image.save(filename)
 
     def enforce_node_consistency(self):
         for variable in self.domains:
             self.domains[variable] = {
-                word for word in self.domains[variable]
-                if len(word) == variable.length
+                word for word in self.domains[variable] if len(word) == variable.length
             }
 
     def revise(self, x, y):
@@ -72,15 +56,12 @@ class CrosswordCreator:
             word for word in self.domains[x]
             if not any(word[i] == other[j] for other in self.domains[y])
         }
-        if revised:
-            self.domains[x] -= revised
-            return True
-        return False
+        self.domains[x] -= revised
+        return bool(revised)
 
     def ac3(self, arcs=None):
         queue = list(arcs) if arcs is not None else [
-            (x, y) for x in self.crossword.variables
-            for y in self.crossword.neighbors(x)
+            (x, y) for x in self.crossword.variables for y in self.crossword.neighbors(x)
         ]
         while queue:
             x, y = queue.pop(0)
@@ -88,8 +69,7 @@ class CrosswordCreator:
                 if not self.domains[x]:
                     return False
                 queue.extend(
-                    (neighbor, x)
-                    for neighbor in self.crossword.neighbors(x)
+                    (neighbor, x) for neighbor in self.crossword.neighbors(x)
                     if neighbor != y
                 )
         return True
@@ -112,31 +92,22 @@ class CrosswordCreator:
         return True
 
     def order_domain_values(self, var, assignment):
-        def elimination_count(word):
-            count = 0
+        def conflicts(word):
+            total = 0
             for neighbor in self.crossword.neighbors(var):
                 if neighbor in assignment:
                     continue
                 i, j = self.crossword.overlaps[var, neighbor]
-                count += sum(
-                    word[i] != other[j] for other in self.domains[neighbor]
-                )
-            return count
-        return sorted(self.domains[var], key=lambda word: (elimination_count(word), word))
+                total += sum(word[i] != other[j] for other in self.domains[neighbor])
+            return total
+        return sorted(self.domains[var], key=lambda word: (conflicts(word), word))
 
     def select_unassigned_variable(self, assignment):
-        unassigned = [
-            variable for variable in self.crossword.variables
-            if variable not in assignment
-        ]
-        return min(
-            unassigned,
-            key=lambda variable: (
-                len(self.domains[variable]),
-                -len(self.crossword.neighbors(variable)),
-                variable.i, variable.j, variable.direction
-            )
-        )
+        unassigned = [v for v in self.crossword.variables if v not in assignment]
+        return min(unassigned, key=lambda v: (
+            len(self.domains[v]), -len(self.crossword.neighbors(v)),
+            v.i, v.j, v.direction
+        ))
 
     def backtrack(self, assignment):
         if self.assignment_complete(assignment):
@@ -147,15 +118,13 @@ class CrosswordCreator:
             candidate[variable] = word
             if not self.consistent(candidate):
                 continue
-            saved_domains = {
-                key: set(values) for key, values in self.domains.items()
-            }
+            saved = {v: set(domain) for v, domain in self.domains.items()}
             self.domains[variable] = {word}
             if self.ac3() and all(self.domains.values()):
                 result = self.backtrack(candidate)
                 if result is not None:
                     return result
-            self.domains = saved_domains
+            self.domains = saved
         return None
 
     def solve(self):
