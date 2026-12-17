@@ -20,7 +20,7 @@ than too very s t can will just don don't should should've now d ll m o re ve
 y ain aren aren't couldn couldn't didn didn't doesn doesn't hadn hadn't hasn
 hasn't haven haven't isn isn't ma mightn mightn't mustn mustn't needn needn't
 shan shan't shouldn't was wasn't weren weren't won won't wouldn wouldn't
-""")
+""".split())
 
 
 def tokenize(document):
