@@ -70,7 +70,7 @@ class KnightsTests(unittest.TestCase):
     def test_model_checking(self):
         a = logic.Symbol("A")
         knowledge = logic.Biconditional(a, logic.Not(a))
-        self.assertFalse(logic.model_check(knowledge, a))
+        self.assertTrue(logic.model_check(knowledge, a))  # Contradictory knowledge entails every query.
         self.assertTrue(logic.model_check(logic.And(), logic.Or(a, logic.Not(a))))
 
 
