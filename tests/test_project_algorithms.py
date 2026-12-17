@@ -22,7 +22,7 @@ heredity = load_module("heredity_project", "4-heredity/heredity.py")
 pagerank = load_module("pagerank_project", "5-pagerank/pagerank.py")
 nim = load_module("nim_project", "8-nim/nim.py")
 logic = load_module("knights_logic", "2-knights/logic.py")
-crossword = load_module("crossword_project", "6-crossword/crossword.py")
+crossword = load_module("crossword_project", "6-crossword/crossword.py")\nsys.path.insert(0, str(ROOT / "6-crossword"))\ncrossword_generate = load_module("crossword_generate_project", "6-crossword/generate.py")
 
 
 class DegreesTests(unittest.TestCase):
@@ -114,7 +114,7 @@ class CrosswordTests(unittest.TestCase):
             self.assertEqual(len(puzzle.variables), 4)
             for variable in puzzle.variables:
                 self.assertEqual(len(variable.cells), 2)
-            self.assertTrue(any(puzzle.neighbors(v) for v in puzzle.variables))
+            self.assertTrue(any(puzzle.neighbors(v) for v in puzzle.variables))\n            creator = crossword_generate.CrosswordCreator(puzzle)\n            assignment = creator.solve()\n            self.assertIsNotNone(assignment)\n            self.assertTrue(creator.assignment_complete(assignment))
 
 
 class NimTests(unittest.TestCase):
