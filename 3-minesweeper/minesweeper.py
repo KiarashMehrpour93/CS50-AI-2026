@@ -4,7 +4,7 @@ import random
 
 class Minesweeper:
     def __init__(self, height=8, width=8, mines=8):
-        if not all(isinstance(v, int) for v in (height, width, mines)):
+        if not all(isinstance(v, int) and not isinstance(v, bool) for v in (height, width, mines)):
             raise TypeError("Height, width, and mines must be integers.")
         if height <= 0 or width <= 0 or not 0 <= mines <= height * width:
             raise ValueError("Invalid board dimensions or mine count.")
@@ -12,6 +12,11 @@ class Minesweeper:
         self.mines = set(random.sample(
             [(r, c) for r in range(height) for c in range(width)], mines
         ))
+        # Kept for compatibility with the official Pygame runner.
+        self.board = [
+            [(r, c) in self.mines for c in range(width)]
+            for r in range(height)
+        ]
 
     def is_mine(self, cell):
         return cell in self.mines
@@ -34,7 +39,7 @@ class Minesweeper:
 class Sentence:
     def __init__(self, cells, count):
         self.cells = set(cells)
-        if not isinstance(count, int) or not 0 <= count <= len(self.cells):
+        if not isinstance(count, int) or isinstance(count, bool) or not 0 <= count <= len(self.cells):
             raise ValueError("Sentence count must be between zero and cell count.")
         self.count = count
 
@@ -57,15 +62,20 @@ class Sentence:
         if cell in self.cells:
             self.cells.remove(cell)
             self.count -= 1
+            if self.count < 0:
+                raise ValueError("Contradictory sentence: more mines marked than allowed.")
 
     def mark_safe(self, cell):
-        self.cells.discard(cell)
+        if cell in self.cells:
+            self.cells.remove(cell)
+            if self.count > len(self.cells):
+                raise ValueError("Contradictory sentence: too few cells remain for its mine count.")
 
 
 class MinesweeperAI:
     def __init__(self, height=8, width=8):
-        if height <= 0 or width <= 0:
-            raise ValueError("Board dimensions must be positive.")
+        if not isinstance(height, int) or not isinstance(width, int) or height <= 0 or width <= 0:
+            raise ValueError("Board dimensions must be positive integers.")
         self.height, self.width = height, width
         self.moves_made = set()
         self.mines = set()
@@ -75,7 +85,7 @@ class MinesweeperAI:
     def _valid_cell(self, cell):
         return (
             isinstance(cell, tuple) and len(cell) == 2
-            and all(isinstance(x, int) for x in cell)
+            and all(isinstance(x, int) and not isinstance(x, bool) for x in cell)
             and 0 <= cell[0] < self.height and 0 <= cell[1] < self.width
         )
 
@@ -98,37 +108,39 @@ class MinesweeperAI:
             sentence.mark_safe(cell)
 
     def add_knowledge(self, cell, count):
-        if not self._valid_cell(cell) or not isinstance(count, int) or not 0 <= count <= 8:
-            raise ValueError("Invalid cell or nearby-mine count.")
+        if not self._valid_cell(cell):
+            raise ValueError("Invalid cell.")
+        if not isinstance(count, int) or isinstance(count, bool) or not 0 <= count <= 8:
+            raise ValueError("Nearby-mine count must be an integer from 0 to 8.")
         if cell in self.moves_made:
             return
 
+        neighbors = {
+            (r, c)
+            for r in range(cell[0] - 1, cell[0] + 2)
+            for c in range(cell[1] - 1, cell[1] + 2)
+            if (r, c) != cell and self._valid_cell((r, c))
+        }
+        if count > len(neighbors):
+            raise ValueError("Nearby-mine count is impossible for this cell.")
+
+        adjusted_count = count - len(neighbors & self.mines)
+        unknown_neighbors = neighbors - self.mines - self.safes
+        if not 0 <= adjusted_count <= len(unknown_neighbors):
+            raise ValueError("Contradictory Minesweeper knowledge.")
+
         self.moves_made.add(cell)
         self.mark_safe(cell)
-        neighbors = set()
-        adjusted_count = count
-
-        for r in range(cell[0] - 1, cell[0] + 2):
-            for c in range(cell[1] - 1, cell[1] + 2):
-                neighbor = (r, c)
-                if neighbor == cell or not self._valid_cell(neighbor):
-                    continue
-                if neighbor in self.mines:
-                    adjusted_count -= 1
-                elif neighbor not in self.safes:
-                    neighbors.add(neighbor)
-
-        if adjusted_count < 0 or adjusted_count > len(neighbors):
-            raise ValueError("Contradictory Minesweeper knowledge.")
-        if neighbors:
-            self.knowledge.append(Sentence(neighbors, adjusted_count))
+        if unknown_neighbors:
+            self.knowledge.append(Sentence(unknown_neighbors, adjusted_count))
         self._infer()
 
     def _infer(self):
         while True:
             before = (
-                len(self.mines), len(self.safes), len(self.knowledge),
-                tuple(sorted((tuple(sorted(s.cells)), s.count) for s in self.knowledge))
+                frozenset(self.mines),
+                frozenset(self.safes),
+                frozenset((frozenset(s.cells), s.count) for s in self.knowledge)
             )
 
             for sentence in list(self.knowledge):
@@ -143,16 +155,17 @@ class MinesweeperAI:
                 for b in self.knowledge:
                     if a is b or not a.cells < b.cells:
                         continue
-                    difference = Sentence(b.cells - a.cells, b.count - a.count)
-                    if difference.cells and difference not in self.knowledge and difference not in new_sentences:
-                        new_sentences.append(difference)
+                    difference_cells = b.cells - a.cells
+                    difference_count = b.count - a.count
+                    candidate = Sentence(difference_cells, difference_count)
+                    if candidate.cells and candidate not in self.knowledge and candidate not in new_sentences:
+                        new_sentences.append(candidate)
 
-            if new_sentences:
-                self.knowledge.extend(new_sentences)
-
+            self.knowledge.extend(new_sentences)
             after = (
-                len(self.mines), len(self.safes), len(self.knowledge),
-                tuple(sorted((tuple(sorted(s.cells)), s.count) for s in self.knowledge))
+                frozenset(self.mines),
+                frozenset(self.safes),
+                frozenset((frozenset(s.cells), s.count) for s in self.knowledge)
             )
             if after == before:
                 break

@@ -87,6 +87,19 @@ class MinesweeperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             minesweeper.Minesweeper(height=2, width=2, mines=5)
 
+    def test_board_matrix_matches_mine_set(self):
+        game = minesweeper.Minesweeper(height=3, width=4, mines=2)
+        self.assertEqual(len(game.board), 3)
+        self.assertTrue(all(len(row) == 4 for row in game.board))
+        for r in range(3):
+            for c in range(4):
+                self.assertEqual(game.board[r][c], (r, c) in game.mines)
+
+    def test_sentence_detects_contradiction(self):
+        sentence = minesweeper.Sentence({(0, 0)}, 1)
+        with self.assertRaises(ValueError):
+            sentence.mark_safe((0, 0))
+
 
 class HeredityTests(unittest.TestCase):
     def test_probabilities_normalize(self):

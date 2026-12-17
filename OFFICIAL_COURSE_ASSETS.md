@@ -1,16 +1,16 @@
 # Official CS50 AI course assets
 
-This repository contains the 12 project implementations and lightweight sample inputs, but it does not currently contain every file from the official course distribution. In particular, the large IMDb and GTSRB datasets should not be committed to Git because of their size and data licensing.
+The numbered folders at the repository root are the canonical project implementations. The nested `CS50-AI-12-Projects/` directory is an older snapshot retained for comparison.
 
-## Restore missing official support files and data
+## Restore missing starter files and datasets
 
-From the repository root, run:
+Run from the repository root:
 
 ```bash
 python scripts/restore_official_assets.py
 ```
 
-To restore only one project's missing files:
+Restore one project only:
 
 ```bash
 python scripts/restore_official_assets.py --project degrees
@@ -18,22 +18,34 @@ python scripts/restore_official_assets.py --project crossword
 python scripts/restore_official_assets.py --project traffic
 ```
 
-The script downloads the official CS50 AI distribution ZIP for each project and extracts only files that do not already exist. It does **not** overwrite existing code, README files, or datasets. Review the downloaded contents before use. The course distribution links are maintained by CS50; the course's current project specification takes precedence over any older distribution.
+The script downloads the official CS50 distribution ZIPs and extracts only files that do not already exist. It never overwrites existing code or data. The course's public pages currently point to the 2023 distribution archives while using the 2024 check50 submission slugs; confirm the exact course term before submitting.
 
-## Known missing assets in the repository snapshot
+## Important assets supplied by the official distributions
 
-- **Degrees:** official `small/` and `large/` folders, each with `people.csv`, `movies.csv`, and `stars.csv`; also the lecture helper `util.py`.
-- **Tic-Tac-Toe:** graphical `runner.py` and its Pygame dependency.
-- **Knights:** compare the included files with the official distribution for the selected course version.
+- **Degrees:** `small/` and `large/`, each containing `people.csv`, `movies.csv`, and `stars.csv`; the distribution may also include `util.py`.
+- **Tic-Tac-Toe:** graphical `runner.py`.
+- **Knights:** puzzle/logic starter materials.
 - **Minesweeper:** graphical `runner.py`.
-- **Heredity:** additional official family CSV examples.
-- **PageRank:** additional official HTML corpus folders.
-- **Crossword:** `data/structure*.txt` and `data/words*.txt`; Pillow is needed only when saving an image.
-- **Shopping:** the official `shopping.csv` dataset.
+- **Heredity:** sample family CSV files.
+- **PageRank:** sample HTML corpus.
+- **Crossword:** `data/structure*.txt` and `data/words*.txt`.
+- **Shopping:** `shopping.csv`.
 - **Nim:** interactive `play.py`.
-- **Traffic:** the GTSRB image dataset (class folders `0` through `42`); it is large and should remain local.
-- **Parser / Questions:** official starter support files and sample corpora, if present in the selected distribution.
+- **Traffic:** GTSRB image dataset, typically class folders `0` through `42`.
+- **Parser:** sample sentence corpus and starter files.
+- **Questions:** text corpus and starter files.
 
-## Important distinction
+## Large data and Git
 
-Passing this repository's unit tests is not the same as passing Harvard's `check50` or receiving a CS50 certificate. Use the exact course page and check50 identifier for the term in which you are enrolled. Do not submit AI-generated or copied solutions unless the current course policy explicitly permits it.
+Do not commit the full IMDb or GTSRB datasets to Git. They are large and are not required in a code-only submission. Download them locally using the restoration script, and keep local data paths out of commits. Always review extracted files before running them.
+
+## Verification
+
+After restoring:
+
+```bash
+python -m compileall -q .
+python -m unittest discover -s tests -v
+```
+
+Then run the exact `check50` and `style50` commands listed on the official project pages for your enrolled course term. Passing local tests is not proof of an official grade.
