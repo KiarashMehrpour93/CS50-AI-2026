@@ -102,7 +102,10 @@ def joint_probability(people, one_gene, two_genes, have_trait):
             info["father"], one_gene, two_genes
         )
 
-        if genes == 2:
+        if info["mother"] is None and info["father"] is None:
+            # Founders use the population prior directly.
+            gene_probability = PROBS["gene"][genes]
+        elif genes == 2:
             gene_probability = mother_pass * father_pass
         elif genes == 1:
             gene_probability = (
