@@ -1,12 +1,13 @@
 # Parser
 
-تجزیه‌ی جمله‌ی انگلیسی با دستور زبان مستقل از متن (CFG) و parser چارت NLTK.
+تجزیه‌ی جمله‌ی انگلیسی با دستور زبان مستقل از متن (CFG) و NLTK ChartParser.
 
 ```bash
 python -m pip install -r requirements.txt
+python -m nltk.downloader punkt punkt_tab
 python parser.py
 ```
 
-جمله‌های نمونه در `corpus/sentences.txt` هستند. این پیاده‌سازی از `TreebankWordTokenizer` استفاده می‌کند و برای توکن‌سازی به دانلود مدل یا corpus از NLTK نیاز ندارد. دستور زبان موجود واژگان تمرینی پروژه را پوشش می‌دهد و برای جمله‌های خارج از آن باید گسترش داده شود.
+تابع `preprocess` از `nltk.word_tokenize` استفاده می‌کند و توکن‌هایی را نگه می‌دارد که حداقل یک حرف الفبایی داشته باشند. گرامر فعلی واژگان و ساختارهای starter رسمی را پوشش می‌دهد؛ جمله‌های جدید ممکن است به قواعد بیشتری نیاز داشته باشند.
 
 آزمون رسمی نسخه‌ی ۲۰۲۴: `check50 ai50/projects/2024/x/parser`.

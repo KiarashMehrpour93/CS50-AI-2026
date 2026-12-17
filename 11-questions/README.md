@@ -1,7 +1,15 @@
 # Questions
-موتور پرسش‌وپاسخ مبتنی بر بازیابی متن: رتبه‌بندی فایل‌ها با TF-IDF و جمله‌ها با IDF و چگالی واژگان پرسش.
 
-اجرا: `python questions.py corpus`
-در پوشه‌ی corpus فایل‌های `.txt` قرار دهید.
+سامانه‌ی بازیابی متن با TF-IDF برای رتبه‌بندی فایل‌ها و IDF/query-term-density برای رتبه‌بندی جمله‌ها.
 
-آزمون رسمی: این پروژه در بعضی نسخه‌های جدید دوره بازنشسته/جایگزین شده است؛ شناسه‌ی check50 را با صفحه‌ی همان نسخه‌ی دوره تطبیق دهید.
+## نصب و اجرا
+
+```bash
+python -m pip install -r requirements.txt
+python -m nltk.downloader punkt punkt_tab stopwords
+python questions.py corpus
+```
+
+این پروژه به corpus متنی نیاز دارد؛ نمونه‌های `corpus/ai.txt` و `corpus/ml.txt` برای آزمایش اولیه هستند. توابع `load_files`, `tokenize`, `compute_idfs`, `top_files` و `top_sentences` مطابق قرارداد تکلیف پیاده‌سازی شده‌اند.
+
+آزمون رسمی نسخه‌ی ۲۰۲۴: `check50 ai50/projects/2024/x/questions`.

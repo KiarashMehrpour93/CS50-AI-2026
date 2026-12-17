@@ -219,17 +219,22 @@ class ParserTests(unittest.TestCase):
 class QuestionsTests(unittest.TestCase):
     def test_tokenization_and_ranking(self):
         self.assertEqual(questions.tokenize("The machine-learning system, and AI!"),
-                         ["machine", "learning", "system", "ai"])
-        documents = {"first": "alpha beta", "second": "alpha gamma"}
+                         ["machine-learning", "system", "ai"])
+        documents = {"first": ["alpha", "beta"], "second": ["alpha", "gamma"]}
         idfs = questions.compute_idfs(documents)
         self.assertEqual(questions.top_files({"beta"}, documents, idfs, 1), ["first"])
-        sentences = ["alpha beta", "alpha gamma"]
-        sentence_idfs = questions.compute_idfs({
-            str(index): sentence for index, sentence in enumerate(sentences)
-        })
+        sentences = {
+            "alpha beta": ["alpha", "beta"],
+            "alpha gamma": ["alpha", "gamma"],
+        }
+        sentence_idfs = questions.compute_idfs(sentences)
         self.assertEqual(
             questions.top_sentences({"beta"}, sentences, sentence_idfs, 1),
             ["alpha beta"]
+        )
+        self.assertEqual(
+            set(questions.load_files(ROOT / "11-questions" / "corpus")),
+            {"ai.txt", "ml.txt"}
         )
 
 

@@ -8,7 +8,7 @@ Adj -> "country" | "dreadful" | "enigmatical" | "little" | "moist" | "red"
 Adv -> "down" | "here" | "never"
 Conj -> "and" | "until"
 Det -> "a" | "an" | "his" | "my" | "the"
-N -> "armchair" | "companion" | "day" | "door" | "hand" | "he" | "himself" | "holmes" | "home" | "i" | "mess" | "paint" | "palm" | "pipe" | "she" | "smile" | "thursday" | "walk" | "we"
+N -> "armchair" | "companion" | "day" | "door" | "hand" | "he" | "himself" | "holmes" | "i" | "mess" | "paint" | "palm" | "pipe" | "she" | "smile" | "thursday" | "walk" | "we"
 P -> "at" | "before" | "in" | "of" | "on" | "to"
 V -> "arrived" | "came" | "chuckled" | "had" | "lit" | "said" | "sat" | "smiled" | "tell" | "were"
 """
@@ -22,11 +22,10 @@ PP -> P NP
 
 
 def preprocess(sentence):
-    """Convert text to lowercase alphabetic tokens without downloading data."""
-    tokenizer = nltk.tokenize.TreebankWordTokenizer()
+    """Tokenize a sentence and retain words containing alphabetic characters."""
     return [
         word.lower()
-        for word in tokenizer.tokenize(sentence)
+        for word in nltk.word_tokenize(sentence)
         if any(character.isalpha() for character in word)
     ]
 
@@ -37,7 +36,7 @@ def parse(sentence):
 
 
 def np_chunk(tree):
-    """Return noun-phrase subtrees that contain no other noun phrase."""
+    """Return noun-phrase chunks that contain no other noun phrase."""
     return [
         subtree
         for subtree in tree.subtrees(lambda node: node.label() == "NP")
@@ -54,7 +53,6 @@ def main():
     if not trees:
         print("Could not parse sentence.")
         return
-
     for tree in trees:
         tree.pretty_print()
         print("Noun Phrase Chunks:")

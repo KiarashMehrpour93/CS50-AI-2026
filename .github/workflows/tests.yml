@@ -19,6 +19,8 @@ jobs:
           cache: "pip"
       - name: Install test dependencies
         run: python -m pip install --upgrade pip numpy opencv-python-headless Pillow scikit-learn nltk
+      - name: Download NLTK tokenizers and stopwords
+        run: python -m nltk.downloader punkt punkt_tab stopwords
       - name: Compile all Python files
         run: python -m compileall -q .
       - name: Run unit tests
