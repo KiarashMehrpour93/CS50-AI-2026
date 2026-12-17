@@ -1,6 +1,7 @@
 """Regression tests for the independent CS50 AI project implementations."""
 import importlib.util
 import pathlib
+import sys
 import tempfile
 import unittest
 
@@ -22,7 +23,9 @@ heredity = load_module("heredity_project", "4-heredity/heredity.py")
 pagerank = load_module("pagerank_project", "5-pagerank/pagerank.py")
 nim = load_module("nim_project", "8-nim/nim.py")
 logic = load_module("knights_logic", "2-knights/logic.py")
-crossword = load_module("crossword_project", "6-crossword/crossword.py")\nsys.path.insert(0, str(ROOT / "6-crossword"))\ncrossword_generate = load_module("crossword_generate_project", "6-crossword/generate.py")
+crossword = load_module("crossword_project", "6-crossword/crossword.py")
+sys.path.insert(0, str(ROOT / "6-crossword"))
+crossword_generate = load_module("crossword_generate_project", "6-crossword/generate.py")
 
 
 class DegreesTests(unittest.TestCase):
@@ -39,7 +42,10 @@ class DegreesTests(unittest.TestCase):
             "m1": {"title": "One", "year": "", "stars": {"a", "b"}},
             "m2": {"title": "Two", "year": "", "stars": {"b", "c"}},
         })
-        self.assertEqual(degrees.shortest_path("a", "c"), [("m1", "b"), ("m2", "c")])
+        self.assertEqual(
+            degrees.shortest_path("a", "c"),
+            [("m1", "b"), ("m2", "c")]
+        )
         self.assertIsNone(degrees.shortest_path("a", "z"))
         self.assertEqual(degrees.shortest_path("a", "a"), [])
 
@@ -104,7 +110,7 @@ class PageRankTests(unittest.TestCase):
 
 
 class CrosswordTests(unittest.TestCase):
-    def test_variables_and_overlap(self):
+    def test_variables_and_solver(self):
         with tempfile.TemporaryDirectory() as directory:
             structure = pathlib.Path(directory) / "structure.txt"
             words = pathlib.Path(directory) / "words.txt"
@@ -114,7 +120,11 @@ class CrosswordTests(unittest.TestCase):
             self.assertEqual(len(puzzle.variables), 4)
             for variable in puzzle.variables:
                 self.assertEqual(len(variable.cells), 2)
-            self.assertTrue(any(puzzle.neighbors(v) for v in puzzle.variables))\n            creator = crossword_generate.CrosswordCreator(puzzle)\n            assignment = creator.solve()\n            self.assertIsNotNone(assignment)\n            self.assertTrue(creator.assignment_complete(assignment))
+            self.assertTrue(any(puzzle.neighbors(v) for v in puzzle.variables))
+            creator = crossword_generate.CrosswordCreator(puzzle)
+            assignment = creator.solve()
+            self.assertIsNotNone(assignment)
+            self.assertTrue(creator.assignment_complete(assignment))
 
 
 class NimTests(unittest.TestCase):
