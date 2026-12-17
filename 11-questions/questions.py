@@ -8,12 +8,19 @@ from collections import Counter
 FILE_MATCHES = 1
 SENTENCE_MATCHES = 1
 STOPWORDS = set("""
-a an the and or but if while with to of in on for from by is are was were
-be been being it this that these those i you he she we they me him her us
-them my your his its our their am as at do does did have has had can could
-will would should not no so than then there here what when where who whom
-which why how about into over under after before again also very more most
-""".split())
+i me my myself we our ours ourselves you you're you've you'll you'd your yours
+yourself yourselves he him his himself she she's her hers herself it it's its
+itself they them their theirs themselves what which who whom this that that'll
+these those am is are was were be been being have has had having do does did
+doing a an the and but if or because as until while of at by for with about
+against between into through during before after above below to from up down
+in out on off over under again further then once here there when where why how
+all any both each few more most other some such no nor not only own same so
+than too very s t can will just don don't should should've now d ll m o re ve
+y ain aren aren't couldn couldn't didn didn't doesn doesn't hadn hadn't hasn
+hasn't haven haven't isn isn't ma mightn mightn't mustn mustn't needn needn't
+shan shan't shouldn't was wasn't weren weren't won won't wouldn wouldn't
+""")
 
 
 def tokenize(document):
