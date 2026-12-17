@@ -1,20 +1,21 @@
-"""Restore missing official CS50 AI support files and datasets without overwriting work.
+"""Restore missing official CS50 AI starter files and selected datasets.
 
-The official course distribution archives are downloaded from cdn.cs50.net.
-Existing files are never replaced. Large datasets are intentionally not committed
-to Git; run this script locally when you need the original course assets.
+Existing files are never overwritten. Large data such as GTSRB is downloaded
+only when explicitly requested and is intended to remain outside Git.
 """
 from __future__ import annotations
 
 import argparse
-import io
+import shutil
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
+TRAFFIC_DATA_URL = "https://cdn.cs50.net/ai/2023/x/projects/5/gtsrb.zip"
 
 PROJECTS = {
     "degrees": ("0-degrees", "https://cdn.cs50.net/ai/2023/x/projects/0/degrees.zip"),
@@ -39,18 +40,19 @@ def safe_member_path(name: str) -> PurePosixPath | None:
     return path
 
 
-def restore(name: str) -> tuple[int, int]:
-    folder, url = PROJECTS[name]
-    destination = ROOT / folder
-    destination.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(url, headers={"User-Agent": "CS50-AI-course-assets/1.0"})
+def download_archive(url: str, destination: Path) -> None:
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "CS50-AI-course-assets/1.0"}
+    )
+    with urllib.request.urlopen(request, timeout=120) as response:
+        with destination.open("wb") as output:
+            shutil.copyfileobj(response, output)
 
-    print(f"Downloading {name}: {url}")
-    with urllib.request.urlopen(request, timeout=60) as response:
-        archive_bytes = response.read()
 
+def extract_missing(archive_path: Path, destination: Path, strip_roots=()) -> tuple[int, int]:
     added = skipped = 0
-    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+    destination.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive_path) as archive:
         for member in archive.infolist():
             if member.is_dir():
                 continue
@@ -61,8 +63,7 @@ def restore(name: str) -> tuple[int, int]:
                 continue
 
             parts = relative.parts
-            # Official archives commonly wrap files in a folder named after the project.
-            if parts and parts[0].lower() in {name, folder.lower()}:
+            if parts and parts[0].lower() in {root.lower() for root in strip_roots}:
                 relative = PurePosixPath(*parts[1:])
             if not relative.parts:
                 continue
@@ -71,41 +72,71 @@ def restore(name: str) -> tuple[int, int]:
             if target.exists():
                 skipped += 1
                 continue
-
             target.parent.mkdir(parents=True, exist_ok=True)
             with archive.open(member) as source, target.open("wb") as output:
-                output.write(source.read())
+                shutil.copyfileobj(source, output)
             added += 1
+    return added, skipped
 
-    print(f"{name}: added {added} missing files; preserved {skipped} existing files.")
+
+def restore_project(name: str) -> tuple[int, int]:
+    folder, url = PROJECTS[name]
+    destination = ROOT / folder
+    print(f"Downloading {name} starter distribution: {url}")
+    with tempfile.TemporaryDirectory(prefix="cs50-ai-") as temporary:
+        archive_path = Path(temporary) / f"{name}.zip"
+        download_archive(url, archive_path)
+        added, skipped = extract_missing(
+            archive_path, destination, strip_roots=(name, folder)
+        )
+    print(f"{name}: added {added} files; preserved {skipped} existing files.")
+    return added, skipped
+
+
+def restore_traffic_data() -> tuple[int, int]:
+    destination = ROOT / "9-traffic" / "gtsrb"
+    print(f"Downloading the separate GTSRB dataset: {TRAFFIC_DATA_URL}")
+    with tempfile.TemporaryDirectory(prefix="cs50-gtsrb-") as temporary:
+        archive_path = Path(temporary) / "gtsrb.zip"
+        download_archive(TRAFFIC_DATA_URL, archive_path)
+        added, skipped = extract_missing(
+            archive_path, destination, strip_roots=("gtsrb",)
+        )
+    print(f"GTSRB: added {added} files; preserved {skipped} existing files.")
     return added, skipped
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Restore missing support files and datasets from official CS50 AI distributions."
+        description="Restore missing official CS50 AI starter files and datasets."
     )
     parser.add_argument(
-        "--project",
-        choices=["all", *PROJECTS.keys()],
-        default="all",
-        help="Project to restore (default: all).",
+        "--project", choices=["all", *PROJECTS.keys()], default="all",
+        help="Project to restore (default: all)."
+    )
+    parser.add_argument(
+        "--include-traffic-data", action="store_true",
+        help="Also download the large GTSRB image dataset into 9-traffic/gtsrb."
     )
     args = parser.parse_args()
-    selected = PROJECTS.keys() if args.project == "all" else [args.project]
+    selected = list(PROJECTS) if args.project == "all" else [args.project]
 
     total_added = total_skipped = 0
-    for name in selected:
-        try:
-            added, skipped = restore(name)
+    try:
+        for name in selected:
+            added, skipped = restore_project(name)
             total_added += added
             total_skipped += skipped
-        except (urllib.error.URLError, TimeoutError, zipfile.BadZipFile, OSError) as error:
-            print(f"ERROR restoring {name}: {error}", file=sys.stderr)
-            return 1
+        if args.include_traffic_data:
+            added, skipped = restore_traffic_data()
+            total_added += added
+            total_skipped += skipped
+    except (urllib.error.URLError, TimeoutError, zipfile.BadZipFile, OSError) as error:
+        print(f"ERROR restoring assets: {error}", file=sys.stderr)
+        return 1
 
     print(f"Finished. Added {total_added} files; preserved {total_skipped} existing files.")
-    print("Review the restored assets and run the project's tests before relying on them.")
+    print("Review downloaded assets. Keep large datasets out of Git.")
     return 0
 
 

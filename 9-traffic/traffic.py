@@ -1,8 +1,9 @@
 """Convolutional neural network for traffic-sign classification."""
 import os
 import sys
+
+import cv2
 import numpy as np
-from PIL import Image, UnidentifiedImageError
 from sklearn.model_selection import train_test_split
 
 IMG_WIDTH = 30
@@ -12,7 +13,7 @@ EPOCHS = 10
 
 
 def load_data(data_dir):
-    """Load images from class folders named 0 through 42."""
+    """Load traffic-sign images and labels from class folders 0 through 42."""
     images, labels = [], []
     if not os.path.isdir(data_dir):
         raise ValueError(f"Dataset directory does not exist: {data_dir}")
@@ -25,22 +26,24 @@ def load_data(data_dir):
             path = os.path.join(folder, name)
             if not os.path.isfile(path):
                 continue
-            try:
-                with Image.open(path) as image:
-                    image = image.convert("RGB").resize((IMG_WIDTH, IMG_HEIGHT))
-                    images.append(np.asarray(image, dtype=np.uint8))
-                    labels.append(label)
-            except (OSError, UnidentifiedImageError):
-                # Ignore non-image files and damaged images.
+            image = cv2.imread(path)
+            if image is None:
                 continue
+            image = cv2.resize(image, (IMG_WIDTH, IMG_HEIGHT))
+            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+            images.append(image)
+            labels.append(label)
 
     if not images:
-        return np.empty((0, IMG_HEIGHT, IMG_WIDTH, 3), dtype=np.uint8), np.array([], dtype=np.int64)
-    return np.stack(images), np.asarray(labels, dtype=np.int64)
+        raise ValueError(
+            f"No readable traffic-sign images found in {data_dir}. "
+            "Expected image files inside class folders 0 through 42."
+        )
+    return images, labels
 
 
 def get_model():
-    """Build and compile the CNN. TensorFlow is imported only when needed."""
+    """Build and compile a convolutional neural network."""
     import tensorflow as tf
     from tensorflow.keras import layers, models
 
@@ -65,20 +68,19 @@ def get_model():
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python traffic.py data_directory")
+    if len(sys.argv) not in (2, 3):
+        sys.exit("Usage: python traffic.py data_directory [model.h5]")
+
     try:
-        x, y = load_data(sys.argv[1])
-    except ValueError as error:
+        images, labels = load_data(sys.argv[1])
+    except (OSError, ValueError) as error:
         sys.exit(str(error))
 
-    if len(x) == 0:
-        sys.exit("No images found. Expected class folders 0 through 42.")
+    x = np.asarray(images, dtype=np.uint8)
+    y = np.asarray(labels, dtype=np.int64)
     if len(set(y.tolist())) < 2:
         sys.exit("At least two different traffic-sign classes are required.")
 
-    # Stratification preserves class proportions when every class has
-    # enough examples; fall back safely for tiny demonstration datasets.
     _, counts = np.unique(y, return_counts=True)
     stratify = y if counts.min() >= 2 else None
     try:
@@ -94,7 +96,8 @@ def main():
         validation_data=(x_test, y_test)
     )
     print("Test loss, accuracy:", model.evaluate(x_test, y_test))
-    model.save("traffic_model.keras")
+    if len(sys.argv) == 3:
+        model.save(sys.argv[2])
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 The numbered folders at the repository root are the canonical project implementations. The nested `CS50-AI-12-Projects/` directory is an older snapshot retained for comparison.
 
-## Restore missing starter files and datasets
+## Restore missing starter files
 
 Run from the repository root:
 
@@ -18,28 +18,32 @@ python scripts/restore_official_assets.py --project crossword
 python scripts/restore_official_assets.py --project traffic
 ```
 
-The script downloads the official CS50 distribution ZIPs and extracts only files that do not already exist. It never overwrites existing code or data. The course's public pages currently point to the 2023 distribution archives while using the 2024 check50 submission slugs; confirm the exact course term before submitting.
+The script downloads official CS50 distribution ZIPs and extracts only files that do not already exist. It never overwrites existing code or data.
 
-## Important assets supplied by the official distributions
+## Large GTSRB dataset
 
-- **Degrees:** `small/` and `large/`, each containing `people.csv`, `movies.csv`, and `stars.csv`; the distribution may also include `util.py`.
+Traffic's starter ZIP and its image dataset are separate downloads. To fetch the full GTSRB dataset into `9-traffic/gtsrb/`, run:
+
+```bash
+python scripts/restore_official_assets.py --project traffic --include-traffic-data
+```
+
+The GTSRB download is large and should remain local, outside Git commits. The official page also offers a smaller three-class dataset for quick experiments.
+
+## Main supporting files and datasets
+
+- **Degrees:** `small/` and `large/`, each with `people.csv`, `movies.csv`, and `stars.csv`.
 - **Tic-Tac-Toe:** graphical `runner.py`.
-- **Knights:** puzzle/logic starter materials.
+- **Knights:** logic and puzzle starter files.
 - **Minesweeper:** graphical `runner.py`.
 - **Heredity:** sample family CSV files.
 - **PageRank:** sample HTML corpus.
 - **Crossword:** `data/structure*.txt` and `data/words*.txt`.
 - **Shopping:** `shopping.csv`.
 - **Nim:** interactive `play.py`.
-- **Traffic:** GTSRB image dataset, typically class folders `0` through `42`.
-- **Parser:** sample sentence corpus and starter files.
-- **Questions:** text corpus and starter files.
-
-## Large data and Git
-
-Do not commit the full IMDb or GTSRB datasets to Git. They are large and are not required in a code-only submission. Download them locally using the restoration script, and keep local data paths out of commits. Always review extracted files before running them.
-
-## Verification
+- **Traffic:** separate GTSRB image dataset, class folders `0` through `42`.
+- **Parser:** sample sentence corpus.
+- **Questions:** text corpus.
 
 After restoring:
 
@@ -48,4 +52,4 @@ python -m compileall -q .
 python -m unittest discover -s tests -v
 ```
 
-Then run the exact `check50` and `style50` commands listed on the official project pages for your enrolled course term. Passing local tests is not proof of an official grade.
+Then run the exact `check50` and `style50` commands listed on the official project pages for your enrolled course term. Local tests do not constitute an official grade.

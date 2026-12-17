@@ -183,8 +183,9 @@ class TrafficTests(unittest.TestCase):
                 folder.mkdir()
                 Image.new("RGB", (12, 12), (int(label) * 50, 20, 30)).save(folder / "sample.png")
             images, labels = traffic.load_data(directory)
-            self.assertEqual(images.shape, (2, 30, 30, 3))
-            self.assertEqual(set(labels.tolist()), {0, 1})
+            self.assertEqual(len(images), 2)
+            self.assertEqual(images[0].shape, (30, 30, 3))
+            self.assertEqual(set(labels), {0, 1})
 
 
 class ParserTests(unittest.TestCase):

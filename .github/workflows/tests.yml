@@ -18,7 +18,7 @@ jobs:
           python-version: "3.12"
           cache: "pip"
       - name: Install test dependencies
-        run: python -m pip install --upgrade pip numpy Pillow scikit-learn nltk pygame
+        run: python -m pip install --upgrade pip numpy opencv-python-headless Pillow scikit-learn nltk pygame
       - name: Compile all Python files
         run: python -m compileall -q .
       - name: Run unit tests
