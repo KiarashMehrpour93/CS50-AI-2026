@@ -1,11 +1,11 @@
 # Tic-Tac-Toe
-عامل هوشمند با الگوریتم Minimax و جست‌وجوی کامل فضای حالت.
 
-## اجرا
-`python tictactoe.py`
+منطق بازی و بازیکن بهینه با Minimax و Alpha-Beta pruning.
 
-## توابع اصلی
-`player`, `actions`, `result`, `winner`, `terminal`, `utility`, `minimax`
+```bash
+python runner.py
+```
 
-آزمون رسمی:
-`check50 ai50/projects/2024/x/tictactoe`
+در runner متنی، بازیکن X هستی و رایانه با O بازی می‌کند. مختصات سطر و ستون از ۰ تا ۲ هستند.
+
+آزمون رسمی نسخه‌ی ۲۰۲۴: `check50 ai50/projects/2024/x/tictactoe`.

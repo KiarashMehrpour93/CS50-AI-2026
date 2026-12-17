@@ -1,11 +1,19 @@
 # Degrees
-جست‌وجوی BFS برای یافتن کوتاه‌ترین زنجیره‌ی بازیگران.
 
-## داده‌ها
-سه فایل `people.csv`، `movies.csv` و `stars.csv` را از مجموعه‌داده‌ی رسمی CS50 AI دریافت و در پوشه‌ی داده قرار دهید. ساختار ستون‌ها باید مطابق فایل‌های رسمی باشد.
+پیدا کردن کوتاه‌ترین زنجیره‌ی بازیگران با BFS.
 
-## اجرا
-`python degrees.py data`
+## اجرای نمونه‌ی کوچک
 
-آزمون رسمی (در صورت پشتیبانی نسخه‌ی دوره):
-`check50 ai50/projects/2024/x/degrees`
+```bash
+python degrees.py data/sample
+```
+
+این داده فقط یک نمونه‌ی آموزشی کوچک است و دیتاست رسمی IMDb نیست. برای دریافت داده‌های رسمی `small/` و `large/`:
+
+```bash
+python ../scripts/restore_official_assets.py --project degrees
+python degrees.py small
+python degrees.py large
+```
+
+آزمون رسمی نسخه‌ی ۲۰۲۴: `check50 ai50/projects/2024/x/degrees`.

@@ -4,40 +4,36 @@
 
 ## محدوده
 
-۱۲ پروژه‌ی اصلی در پوشه‌های شماره‌دار ریشه قرار دارند. پوشه‌ی `CS50-AI-12-Projects/` یک snapshot قدیمی و تکراری است و فعلاً فقط برای مقایسه نگه‌داری می‌شود؛ تغییرات جدید باید در پوشه‌های ریشه انجام شوند.
+۱۲ پروژه‌ی اصلی در پوشه‌های شماره‌دار ریشه قرار دارند. پوشه‌ی `CS50-AI-12-Projects/` یک snapshot قدیمی و تکراری است و فقط برای مقایسه نگه‌داری می‌شود؛ تغییرات جدید باید در پوشه‌های ریشه انجام شوند.
 
-## وضعیت فنی
+## فایل‌ها و داده‌ها
 
-| پروژه | فایل‌های اصلی | داده/فایل تکمیلی |
-|---|---|---|
-| Degrees | `degrees.py` | `small/` و `large/` از بسته‌ی رسمی |
-| Tic-Tac-Toe | `tictactoe.py` | `runner.py` از بسته‌ی رسمی |
-| Knights | `knights.py`, `logic.py`, `puzzle.py` | مثال‌های puzzle |
-| Minesweeper | `minesweeper.py` | `runner.py` از بسته‌ی رسمی؛ مدل دارای `board` دوبعدی |
-| Heredity | `heredity.py` | `data/family.csv` نمونه |
-| PageRank | `pagerank.py` | `corpus/` نمونه |
-| Crossword | `crossword.py`, `generate.py` | `data/structure*.txt`, `data/words*.txt` |
-| Shopping | `shopping.py` | `shopping.csv` رسمی |
-| Nim | `nim.py` | `play.py` از بسته‌ی رسمی |
-| Traffic | `traffic.py` | GTSRB جداگانه؛ OpenCV + TensorFlow |
-| Parser | `parser.py` | دستور زبان و نمونه جمله‌ها |
-| Questions | `questions.py` | corpus متنی نمونه |
+| پروژه | وضعیت |
+|---|---|
+| Degrees | BFS؛ داده‌ی نمونه‌ی محلی افزوده شد؛ دیتاست رسمی small/large از اسکریپت دریافت می‌شود |
+| Tic-Tac-Toe | Minimax؛ runner متنی افزوده شد |
+| Knights | منطق گزاره‌ای و چهار knowledge base در `puzzle.py` |
+| Minesweeper | استنتاج منطقی؛ runner متنی و ماتریس board افزوده شد |
+| Heredity | استنتاج احتمالاتی؛ CSV نمونه موجود است |
+| PageRank | نمونه‌ی HTML موجود است |
+| Crossword | CSP/AC-3؛ جدول نمونه افزوده شد |
+| Shopping | KNN؛ CSV ساختگی نمونه افزوده شد |
+| Nim | Q-learning؛ `play.py` تعاملی افزوده شد |
+| Traffic | OpenCV + CNN؛ تولیدکننده‌ی تصویر ساختگی برای تست loader؛ دیتاست کامل GTSRB جداگانه است |
+| Parser | CFG/NLTK؛ جمله‌های نمونه افزوده شد |
+| Questions | TF-IDF/IDF؛ corpus نمونه موجود است |
 
-## اصلاحات ثبت‌شده
+## اعتبارسنجی
 
-- بازیابی starter/data رسمی با حفظ فایل‌های موجود؛ دانلود GTSRB به‌صورت انتخابی.
-- Traffic با OpenCV مطابق صورت‌مسئله بازنویسی شد؛ ذخیره‌ی مدل اختیاری است.
-- سازگاری مدل Minesweeper با ماتریس `board` و بررسی ناسازگاری‌های منطقی تقویت شد.
-- وابستگی‌های Pygame، Pillow، OpenCV، scikit-learn، NLTK و TensorFlow مستند شده‌اند.
-- CI روی Python 3.12، compileall و تست‌های رگرسیون را اجرا می‌کند.
+CI روی Python 3.12، `compileall` و تست‌های رگرسیون را اجرا می‌کند. اجرای کامل TensorFlow و آموزش روی GTSRB در CI انجام نمی‌شود.
 
-## هنوز نیازمند تأیید
+## هنوز تأیید نشده
 
-- اجرای موفق آخرین CI برای commit فعلی.
+- اجرای موفق آخرین GitHub Actions پس از آخرین commit.
 - اجرای `check50` و `style50` رسمی برای هر ۱۲ پروژه.
-- اجرای runnerهای گرافیکی روی دسکتاپ.
-- آموزش کامل Traffic با دیتاست کامل GTSRB.
-- دریافت فایل‌های رسمی روی رایانه‌ی محلی و بازبینی محتوا.
-- بررسی نسخه‌ی دقیق دوره و محدودیت‌های submission پیش از ارسال.
+- اجرای runnerهای متنی و گرافیکی روی رایانه‌ی محلی.
+- آموزش کامل Traffic روی دیتاست GTSRB.
+- دریافت و بازبینی فایل‌های رسمی روی رایانه‌ی محلی.
+- تطبیق محدودیت‌های دقیق نسخه‌ی ترمی که در آن ثبت‌نام شده‌ای.
 
 سبز شدن CI فقط تست‌های همین مخزن را تأیید می‌کند و معادل نمره یا تأیید Harvard نیست.

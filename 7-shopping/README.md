@@ -1,10 +1,14 @@
 # Shopping
-طبقه‌بندی احتمال خرید با K-nearest neighbors (K=1). داده‌ی رسمی `shopping.csv` باید کنار فایل برنامه یا در مسیر ورودی باشد.
 
-اجرا:
-`python shopping.py shopping.csv`
+طبقه‌بندی احتمال خرید با K-Nearest Neighbors. ورودی CSV باید ستون‌های رسمی پروژه را داشته باشد.
 
-وابستگی‌ها:
-`python -m pip install -r requirements.txt`
+## اجرای نمونه‌ی کوچک
 
-آزمون رسمی: `check50 ai50/projects/2024/x/shopping`
+```bash
+python -m pip install -r requirements.txt
+python shopping.py data/sample.csv
+```
+
+`data/sample.csv` داده‌ی ساختگی برای بررسی مسیر اجراست و جایگزین دیتاست رسمی `shopping.csv` نیست. فایل رسمی را با `python ../scripts/restore_official_assets.py --project shopping` دریافت کن.
+
+آزمون رسمی نسخه‌ی ۲۰۲۴: `check50 ai50/projects/2024/x/shopping`.
