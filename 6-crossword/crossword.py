@@ -10,11 +10,18 @@ class Variable:
             raise ValueError("Variable length must be positive.")
         self.i, self.j = i, j
         self.direction, self.length = direction, length
-        self.cells = []
+        self.cells = set()
         for offset in range(length):
             row = i + (offset if direction == Variable.DOWN else 0)
             col = j + (offset if direction == Variable.ACROSS else 0)
-            self.cells.append((row, col))
+            self.cells.add((row, col))
+
+    def ordered_cells(self):
+        return [
+            (self.i + (k if self.direction == Variable.DOWN else 0),
+             self.j + (k if self.direction == Variable.ACROSS else 0))
+            for k in range(self.length)
+        ]
 
     def __hash__(self):
         return hash((self.i, self.j, self.direction, self.length))
@@ -36,8 +43,8 @@ class Variable:
 class Crossword:
     def __init__(self, structure_file, words_file):
         with open(structure_file, encoding="utf-8") as file:
-            contents = [line.rstrip("\n") for line in file]
-        if not contents or not contents[0]:
+            contents = [line.rstrip("\r\n") for line in file]
+        if not contents or not any(contents):
             raise ValueError("Crossword structure is empty.")
         self.height = len(contents)
         self.width = max(len(line) for line in contents)
@@ -47,11 +54,9 @@ class Crossword:
         ]
 
         with open(words_file, encoding="utf-8") as file:
-            self.words = set(
-                line.strip().upper()
-                for line in file
-                if line.strip()
-            )
+            self.words = {
+                line.strip().upper() for line in file if line.strip()
+            }
 
         self.variables = set()
         for i in range(self.height):
@@ -76,12 +81,15 @@ class Crossword:
             for y in self.variables:
                 if x == y:
                     continue
-                overlap = None
-                for xi, cell in enumerate(x.cells):
-                    if cell in y.cells:
-                        overlap = (xi, y.cells.index(cell))
-                        break
-                self.overlaps[x, y] = overlap
+                common = x.cells & y.cells
+                if common:
+                    cell = next(iter(common))
+                    self.overlaps[x, y] = (
+                        x.ordered_cells().index(cell),
+                        y.ordered_cells().index(cell)
+                    )
+                else:
+                    self.overlaps[x, y] = None
 
     def neighbors(self, var):
         return {
