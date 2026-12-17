@@ -16,7 +16,7 @@
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install numpy Pillow scikit-learn nltk pygame
+python -m pip install numpy Pillow scikit-learn nltk opencv-python
 ```
 
 برای وابستگی‌های هر پروژه، وارد پوشه‌ی همان پروژه شو و اجرا کن:
@@ -25,7 +25,7 @@ python -m pip install numpy Pillow scikit-learn nltk pygame
 python -m pip install -r requirements.txt
 ```
 
-TensorFlow فقط برای آموزش مدل Traffic لازم است و عمداً در تست‌های سبک CI نصب نمی‌شود. آن را جداگانه مطابق نسخه‌ی Python و سیستم‌عامل خود نصب کن.
+TensorFlow فقط برای آموزش مدل Traffic لازم است و عمداً در تست‌های سبک CI نصب نمی‌شود. runnerهای Tic-Tac-Toe، Minesweeper و Nim در این مخزن متنی هستند و به Pygame نیاز ندارند. آن را جداگانه مطابق نسخه‌ی Python و سیستم‌عامل خود نصب کن.
 
 ## داده‌ها و فایل‌های رسمی
 

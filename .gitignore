@@ -5,3 +5,10 @@ venv/
 .env
 .DS_Store
 *.csv.tmp
+*.zip
+*.keras
+*.h5
+0-degrees/small/
+0-degrees/large/
+9-traffic/gtsrb/
+9-traffic/sample_data/

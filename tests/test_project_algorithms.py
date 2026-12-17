@@ -35,6 +35,12 @@ crossword_generate = load_module("crossword_generate_project", "6-crossword/gene
 
 
 class DegreesTests(unittest.TestCase):
+    def test_sample_dataset_path(self):
+        degrees.load_data(ROOT / "0-degrees" / "data" / "sample")
+        path = degrees.shortest_path("1", "5")
+        self.assertIsNotNone(path)
+        self.assertEqual(len(path), 3)
+
     def test_shortest_path_and_unreachable(self):
         degrees.people.clear()
         degrees.movies.clear()
@@ -124,6 +130,14 @@ class PageRankTests(unittest.TestCase):
 
 
 class CrosswordTests(unittest.TestCase):
+    def test_committed_sample_puzzle(self):
+        puzzle = crossword.Crossword(
+            str(ROOT / "6-crossword" / "data" / "structure.txt"),
+            str(ROOT / "6-crossword" / "data" / "words.txt")
+        )
+        assignment = crossword_generate.CrosswordCreator(puzzle).solve()
+        self.assertIsNotNone(assignment)
+
     def test_variables_and_solver(self):
         with tempfile.TemporaryDirectory() as directory:
             structure = pathlib.Path(directory) / "structure.txt"
@@ -140,6 +154,11 @@ class CrosswordTests(unittest.TestCase):
 
 
 class ShoppingTests(unittest.TestCase):
+    def test_committed_sample_dataset(self):
+        evidence, labels = shopping.load_data(ROOT / "7-shopping" / "data" / "sample.csv")
+        self.assertEqual(len(evidence), 10)
+        self.assertEqual(set(labels), {0, 1})
+
     def test_csv_loading_and_metrics(self):
         columns = [
             "Administrative", "Administrative_Duration", "Informational",
