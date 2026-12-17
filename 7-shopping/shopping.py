@@ -60,7 +60,7 @@ def load_data(filename):
 
 
 def train_model(evidence, labels):
-    if not evidence or len(evidence) != len(labels):
+    if len(evidence) == 0 or len(evidence) != len(labels):
         raise ValueError("Evidence and labels must be non-empty and have equal length.")
     model = KNeighborsClassifier(n_neighbors=1)
     model.fit(evidence, labels)
@@ -68,7 +68,7 @@ def train_model(evidence, labels):
 
 
 def evaluate(labels, predictions):
-    if len(labels) != len(predictions) or not labels:
+    if len(labels) != len(predictions) or len(labels) == 0:
         raise ValueError("Labels and predictions must be non-empty and equal in length.")
     tn, fp, fn, tp = confusion_matrix(labels, predictions, labels=[0, 1]).ravel()
     sensitivity = tp / (tp + fn) if tp + fn else 0
