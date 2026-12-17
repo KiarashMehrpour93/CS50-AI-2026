@@ -45,7 +45,7 @@ def top_files(query, files, idfs, n):
         scores[filename] = sum(
             frequencies[word] * idfs.get(word, 0) for word in query
         )
-    return sorted(files, key=lambda filename: (-scores[filename], filename))[:n]
+    return sorted(files, key=lambda filename: -scores[filename])[:n]
 
 
 def top_sentences(query, sentences, idfs, n):
@@ -64,8 +64,7 @@ def top_sentences(query, sentences, idfs, n):
         sentences,
         key=lambda sentence: (
             -sentence_score(sentence)[0],
-            -sentence_score(sentence)[1],
-            sentence
+            -sentence_score(sentence)[1]
         )
     )[:n]
 
@@ -106,7 +105,9 @@ def main():
         print("No sentences found.")
         return
 
-    sentence_idfs = compute_idfs({str(i): sentence for i, sentence in enumerate(sentences)})
+    sentence_idfs = compute_idfs({
+        str(index): sentence for index, sentence in enumerate(sentences)
+    })
     for sentence in top_sentences(query, sentences, sentence_idfs, SENTENCE_MATCHES):
         print(sentence)
 
