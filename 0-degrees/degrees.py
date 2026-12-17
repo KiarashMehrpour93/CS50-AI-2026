@@ -31,8 +31,7 @@ class StackFrontier:
 
 
 class QueueFrontier(StackFrontier):
-    """A FIFO frontier, used by breadth-first search."""
-
+    """FIFO frontier for breadth-first search."""
     def __init__(self):
         self.frontier = deque()
 
@@ -48,13 +47,12 @@ movies = {}
 
 
 def load_data(directory):
-    """Load people, movies, and their starring relationships from CSV files."""
-    # Reset the data so repeated calls do not retain records from an older dataset.
+    """Load people, movies, and starring relationships from CSV files."""
     names.clear()
     people.clear()
     movies.clear()
 
-    with open(f"{directory}/people.csv", encoding="utf-8") as file:
+    with open(f"{directory}/people.csv", encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             person_id = row["id"]
             people[person_id] = {
@@ -64,7 +62,7 @@ def load_data(directory):
             }
             names.setdefault(row["name"].lower(), set()).add(person_id)
 
-    with open(f"{directory}/movies.csv", encoding="utf-8") as file:
+    with open(f"{directory}/movies.csv", encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             movies[row["id"]] = {
                 "title": row["title"],
@@ -72,17 +70,18 @@ def load_data(directory):
                 "stars": set()
             }
 
-    with open(f"{directory}/stars.csv", encoding="utf-8") as file:
+    with open(f"{directory}/stars.csv", encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
-            person_id = row["person_id"]
-            movie_id = row["movie_id"]
+            person_id, movie_id = row["person_id"], row["movie_id"]
             if person_id in people and movie_id in movies:
                 people[person_id]["movies"].add(movie_id)
                 movies[movie_id]["stars"].add(person_id)
 
 
 def neighbors_for_person(person_id):
-    """Return (person_id, movie_id) pairs for every co-star of a person."""
+    """Return all (co-star ID, movie ID) pairs for a person."""
+    if person_id not in people:
+        return set()
     return {
         (co_star_id, movie_id)
         for movie_id in people[person_id]["movies"]
@@ -91,7 +90,7 @@ def neighbors_for_person(person_id):
 
 
 def shortest_path(source, target):
-    """Return the shortest list of (movie_id, person_id) links, or None."""
+    """Return a shortest list of (movie_id, person_id) links, or None."""
     if source not in people or target not in people:
         return None
     if source == target:
@@ -99,11 +98,10 @@ def shortest_path(source, target):
 
     frontier = QueueFrontier()
     frontier.add(Node(source, None, None))
-    explored = set()
+    discovered = {source}
 
     while not frontier.empty():
         node = frontier.remove()
-
         if node.state == target:
             path = []
             while node.parent is not None:
@@ -111,22 +109,17 @@ def shortest_path(source, target):
                 node = node.parent
             return list(reversed(path))
 
-        explored.add(node.state)
-
         for person_id, movie_id in neighbors_for_person(node.state):
-            if (
-                person_id not in explored
-                and not frontier.contains_state(person_id)
-            ):
+            if person_id not in discovered:
+                discovered.add(person_id)
                 frontier.add(Node(person_id, node, movie_id))
 
     return None
 
 
 def person_id_for_name(name):
-    """Return a matching person ID, asking the user to disambiguate duplicates."""
+    """Resolve a person's name, prompting when multiple people match."""
     matching_ids = names.get(name.lower(), set())
-
     if not matching_ids:
         return None
     if len(matching_ids) == 1:
@@ -135,10 +128,7 @@ def person_id_for_name(name):
     print(f"Multiple matches for {name}:")
     for person_id in sorted(matching_ids):
         person = people[person_id]
-        print(
-            f"ID: {person_id}, Name: {person['name']}, "
-            f"Birth: {person['birth']}"
-        )
+        print(f"ID: {person_id}, Name: {person['name']}, Birth: {person['birth']}")
 
     while True:
         person_id = input("Person ID: ").strip()
@@ -150,28 +140,26 @@ def person_id_for_name(name):
 def main():
     if len(sys.argv) != 2:
         sys.exit("Usage: python degrees.py [directory]")
+    try:
+        load_data(sys.argv[1])
+    except (OSError, KeyError) as error:
+        sys.exit(f"Could not load dataset: {error}")
 
-    load_data(sys.argv[1])
-
-    source = person_id_for_name(input("Name: "))
+    source = person_id_for_name(input("Name: ").strip())
     if source is None:
         sys.exit("Person not found.")
-
-    target = person_id_for_name(input("Name: "))
+    target = person_id_for_name(input("Name: ").strip())
     if target is None:
         sys.exit("Person not found.")
 
     path = shortest_path(source, target)
-
     if path is None:
         print("Not connected.")
-    else:
-        print(f"{len(path)} degrees of separation.")
-        for i, (movie_id, person_id) in enumerate(path, 1):
-            print(
-                f"{i}: {people[person_id]['name']} starred in "
-                f"{movies[movie_id]['title']}"
-            )
+        return
+
+    print(f"{len(path)} degrees of separation.")
+    for i, (movie_id, person_id) in enumerate(path, 1):
+        print(f"{i}: {people[person_id]['name']} starred in {movies[movie_id]['title']}")
 
 
 if __name__ == "__main__":
