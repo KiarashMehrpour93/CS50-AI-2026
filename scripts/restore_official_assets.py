@@ -41,12 +41,29 @@ def safe_member_path(name: str) -> PurePosixPath | None:
 
 
 def download_archive(url: str, destination: Path) -> None:
+    """Download atomically; reject HTTP errors and incomplete ZIP payloads."""
     request = urllib.request.Request(
         url, headers={"User-Agent": "CS50-AI-course-assets/1.0"}
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        with destination.open("wb") as output:
-            shutil.copyfileobj(response, output)
+    partial = destination.with_suffix(destination.suffix + ".part")
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            status = getattr(response, "status", 200)
+            if not 200 <= status < 300:
+                raise OSError(f"Unexpected HTTP status {status} for {url}")
+            with partial.open("wb") as output:
+                shutil.copyfileobj(response, output)
+        if not zipfile.is_zipfile(partial):
+            raise zipfile.BadZipFile(f"Downloaded response is not a ZIP archive: {url}")
+        with zipfile.ZipFile(partial) as archive:
+            bad_member = archive.testzip()
+            if bad_member is not None:
+                raise zipfile.BadZipFile(
+                    f"CRC verification failed for archive member: {bad_member}"
+                )
+        partial.replace(destination)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def extract_missing(archive_path: Path, destination: Path, strip_roots=()) -> tuple[int, int]:
@@ -68,12 +85,25 @@ def extract_missing(archive_path: Path, destination: Path, strip_roots=()) -> tu
             if not relative.parts:
                 continue
 
+            # ZIP external attributes can encode symlinks; never materialize them.
+            unix_mode = member.external_attr >> 16
+            if (unix_mode & 0o170000) == 0o120000:
+                print(f"Skipping symbolic link in archive: {member.filename}", file=sys.stderr)
+                skipped += 1
+                continue
+
             target = destination.joinpath(*relative.parts)
+            resolved_root = destination.resolve()
+            resolved_target = target.resolve()
+            if resolved_target != resolved_root and resolved_root not in resolved_target.parents:
+                print(f"Skipping unsafe archive destination: {member.filename}", file=sys.stderr)
+                skipped += 1
+                continue
             if target.exists():
                 skipped += 1
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            with archive.open(member) as source, target.open("wb") as output:
+            with archive.open(member) as source, target.open("xb") as output:
                 shutil.copyfileobj(source, output)
             added += 1
     return added, skipped
