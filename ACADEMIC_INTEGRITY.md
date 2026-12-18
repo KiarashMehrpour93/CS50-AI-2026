@@ -1,21 +1,16 @@
-# راهنمای صداقت علمی و استفاده مسئولانه
+# Academic integrity and responsible use
 
-این مخزن برای یادگیری مفاهیم هوش مصنوعی و تمرین مستقل طراحی شده است.
+This repository is a personal learning and regression-testing workspace for CS50's Introduction to Artificial Intelligence with Python. It is not an official CS50 submission repository and does not imply Harvard review, endorsement, or a passing grade.
 
-## پیش از استفاده از کد
+Before using any code for a course assessment:
 
-- قوانین صداقت علمی دوره و تکلیف مربوط را بخوانید: https://cs50.harvard.edu/ai/honesty/
-- اگر تکلیف بخشی از ارزیابی دوره است، از ابزارهای هوش مصنوعی یا راه‌حل‌های دیگران برای تولید پاسخ یا خطوط کد تحویلی استفاده نکنید، مگر آن‌که سیاست جاری درس صریحاً اجازه دهد.
-- از این مخزن برای مطالعه‌ی مفاهیم، سازمان‌دهی یادداشت‌ها، شناخت خطاهای عمومی محیط اجرا و مرور مستندات استفاده کنید.
-- هر تغییری را که خودتان می‌نویسید، باید بتوانید توضیح دهید و از آن دفاع کنید.
-- دستورالعمل رسمی هر پروژه و نسخه‌ی فعلی آن بر توضیحات این مخزن اولویت دارد.
+- Read the current CS50 AI honesty policy: https://cs50.harvard.edu/ai/honesty/
+- Read the exact assignment specification and allowed-import rules for your enrolled term.
+- Do not submit generated, copied, or externally solved code where the course policy prohibits it. AI assistance must be disclosed or avoided as required by the current policy and assignment instructions.
+- Be able to explain every line and design choice in work you submit.
+- Keep official starter files and required submission files separate from optional local tests, fixtures, scripts, and documentation.
+- Use check50 as a diagnostic tool; do not represent local tests or repository CI as an official grade.
 
-## روش پیشنهادی مطالعه
+Suggested workflow: independently read the specification, design an approach, implement the required functions yourself, test allowed edge cases, review style, and then submit only the files explicitly requested by CS50.
 
-1. صورت مسئله‌ی رسمی را کامل بخوانید.
-2. ورودی‌ها، خروجی‌ها، محدودیت‌ها و موارد مرزی را با زبان خودتان خلاصه کنید.
-3. پیش از کدنویسی، الگوریتم و دلیل انتخاب آن را توضیح دهید.
-4. کد خودتان را با داده‌های آزمایشی مجاز بررسی کنید.
-5. نتیجه‌ها و خطاهای مشاهده‌شده را مستند کنید.
-
-این فایل جایگزین سیاست رسمی دانشگاه هاروارد یا CS50 نیست.
+The course's current policy and staff instructions take precedence over this document.

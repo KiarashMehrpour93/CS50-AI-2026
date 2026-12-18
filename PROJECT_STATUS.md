@@ -1,39 +1,41 @@
 # Project status — CS50 AI
 
-آخرین بازبینی: 2026-12-18
+Last repository review: 2026-12-18.
 
-## محدوده
+## Canonical layout
 
-۱۲ پروژه‌ی اصلی در پوشه‌های شماره‌دار ریشه قرار دارند. پوشه‌ی `CS50-AI-12-Projects/` یک snapshot قدیمی و تکراری است و فقط برای مقایسه نگه‌داری می‌شود؛ تغییرات جدید باید در پوشه‌های ریشه انجام شوند.
+The 12 numbered root folders are canonical. `CS50-AI-12-Projects/` is an older nested snapshot with all 12 project directories and its own README/tests. It is retained unchanged for historical comparison; no deletion or migration was performed in this repair because a full file-by-file content comparison has not been completed. New changes belong in the numbered root folders.
 
-## فایل‌ها و داده‌ها
+## Repair status
 
-| پروژه | وضعیت |
-|---|---|
-| Degrees | BFS؛ داده‌ی نمونه‌ی محلی افزوده شد؛ دیتاست رسمی small/large از اسکریپت دریافت می‌شود |
-| Tic-Tac-Toe | Minimax؛ runner متنی افزوده شد |
-| Knights | منطق گزاره‌ای و چهار knowledge base در `puzzle.py` |
-| Minesweeper | استنتاج منطقی؛ runner متنی و ماتریس board افزوده شد |
-| Heredity | استنتاج احتمالاتی؛ CSV نمونه موجود است |
-| PageRank | نمونه‌ی HTML موجود است |
-| Crossword | CSP/AC-3؛ جدول نمونه افزوده شد |
-| Shopping | KNN؛ CSV ساختگی نمونه افزوده شد |
-| Nim | Q-learning؛ `play.py` تعاملی افزوده شد |
-| Traffic | OpenCV + CNN؛ تولیدکننده‌ی تصویر ساختگی برای تست loader؛ دیتاست کامل GTSRB جداگانه است |
-| Parser | CFG/NLTK؛ جمله‌های نمونه افزوده شد |
-| Questions | TF-IDF/IDF؛ corpus نمونه موجود است |
+| Project | Current repository state | Local test coverage | Official check50/style50 |
+|---|---|---|---|
+| Degrees | BFS implementation and local sample data | Regression tests exist | Not run in this repair |
+| Tic-Tac-Toe | Minimax implementation and local runner | Regression tests exist | Not run in this repair |
+| Knights | Logic engine and puzzle knowledge base | Regression tests exist | Not run in this repair |
+| Minesweeper | Game model, AI and local runner | Regression tests exist | Not run in this repair |
+| Heredity | Probability inference implementation | Regression tests exist | Not run in this repair |
+| PageRank | Sampling and iterative PageRank | Regression tests exist | Not run in this repair |
+| Crossword | CSP solver and local puzzle fixture | Regression tests exist | Not run in this repair |
+| Shopping | KNN implementation and synthetic fixture | Regression tests exist | Not run in this repair |
+| Nim | Q-learning agent and play script | Regression tests exist | Not run in this repair |
+| Traffic | Train/validation/test separation added; leakage regression tests added | New focused tests added; CI run observed | Not run in this repair |
+| Parser | NLTK CFG parser | Regression tests exist | Not run in this repair |
+| Questions | TF-IDF retrieval | Regression tests exist | Not run in this repair |
 
-## اعتبارسنجی
+## Traffic data split
 
-CI روی Python 3.12، `compileall` و تست‌های رگرسیون را اجرا می‌کند. اجرای کامل TensorFlow و آموزش روی GTSRB در CI انجام نمی‌شود.
+Traffic now creates reproducible, class-wise disjoint training, validation and test partitions (seed 42). Classes with at least three examples are represented in all three splits. Classes with fewer than three examples are retained in training only; this limitation is warned about. Training uses only validation data for `validation_data`; the independent test partition is passed to `evaluate` after fitting.
 
-## هنوز تأیید نشده
+Test loss and accuracy are printed only after an actual call to model evaluation. No model performance result is asserted by this repository change.
 
-- اجرای موفق آخرین GitHub Actions پس از آخرین commit.
-- اجرای `check50` و `style50` رسمی برای هر ۱۲ پروژه.
-- اجرای runnerهای متنی و گرافیکی روی رایانه‌ی محلی.
-- آموزش کامل Traffic روی دیتاست GTSRB.
-- دریافت و بازبینی فایل‌های رسمی روی رایانه‌ی محلی.
-- تطبیق محدودیت‌های دقیق نسخه‌ی ترمی که در آن ثبت‌نام شده‌ای.
+## Assets
 
-سبز شدن CI فقط تست‌های همین مخزن را تأیید می‌کند و معادل نمره یا تأیید Harvard نیست.
+The asset restoration script is hardened for atomic downloads, ZIP/CRC validation, traversal and symlink rejection, and no-overwrite extraction. Asset downloads were not run during this repair; no official dataset or missing runner is claimed restored. See `OFFICIAL_COURSE_ASSETS.md`.
+
+## Verification boundaries
+
+- GitHub Actions run 31 for the Traffic implementation/tests completed successfully (see workflow history). Run 32, triggered by the subsequent asset-script change, was queued when first inspected; check its latest status before treating the full branch as green.
+- This repair environment did not execute `compileall`, unittest discovery, check50, style50, or TensorFlow training locally.
+- check50/style50 results remain unverified. Local tests are not official grading.
+- Exact enrolled-term compatibility and every assignment API/edge case still require a full per-project comparison with the course specifications.
